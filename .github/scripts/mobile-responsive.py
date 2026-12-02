@@ -78,6 +78,32 @@ with sync_playwright() as p:
             if response is None or response.status != 200:
                 failures.append({"page": path, "viewport": label, "issue": "HTTP", "status": response.status if response else None})
 
+            # Verify approved category H1 text is visible and fits the viewport.
+            expected_headings = {
+                "/fullfinger.html": "CUSTOM MTB & CYCLING GLOVES",
+                "/golf.html": "CUSTOM GOLF GLOVES",
+                "/fitness.html": "CUSTOM GYM & WEIGHTLIFTING GLOVES",
+                "/winter.html": "CUSTOM WINTER & OUTDOOR GLOVES",
+            }
+            if path in expected_headings:
+                page.evaluate("document.fonts.ready")
+                headings = page.locator("h1")
+                if headings.count() != 1:
+                    failures.append({"page": path, "viewport": label, "issue": "unexpected H1 count"})
+                else:
+                    heading = headings.first
+                    actual = " ".join(heading.inner_text().split())
+                    if actual != expected_headings[path] or not heading.is_visible():
+                        failures.append({"page": path, "viewport": label, "issue": "H1 text or visibility", "actual": actual})
+                    fits = heading.evaluate("""el => {
+                        const range = document.createRange();
+                        range.selectNodeContents(el);
+                        const vw = document.documentElement.clientWidth;
+                        return Array.from(range.getClientRects()).every(r => r.left >= -2 && r.right <= vw + 2);
+                    }""")
+                    if not fits:
+                        failures.append({"page": path, "viewport": label, "issue": "H1 text overflows viewport"})
+
             # Check mobile menu open/close on phone widths on the homepage and OEM page.
             if mobile and width <= 390 and path in ("/", "/private-label-oem.html"):
                 try:
