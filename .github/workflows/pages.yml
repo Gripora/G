@@ -55,6 +55,25 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           root = Path("_site")
+          # Apply only the reviewed H1 changes to generated category pages.
+          # Preserve all other release content and keep the existing QA gate.
+          import re
+          approved_h1 = {
+              "fullfinger.html": ("<h1>DESIGNED FOR <em>THE RIDE.</em></h1>", "<h1>CUSTOM MTB &amp; <em>CYCLING GLOVES</em></h1>"),
+              "golf.html": ("<h1>DESIGNED FOR <em>THE GAME.</em></h1>", "<h1>CUSTOM <em>GOLF GLOVES</em></h1>"),
+              "fitness.html": ("<h1>DESIGNED FOR <em>TRAINING.</em></h1>", "<h1>CUSTOM GYM &amp; <em>WEIGHTLIFTING GLOVES</em></h1>"),
+              "winter.html": ("<h1>DESIGNED FOR <em>THE ELEMENTS.</em></h1>", "<h1>CUSTOM WINTER &amp; <em>OUTDOOR GLOVES</em></h1>"),
+          }
+          for name, (old, new) in approved_h1.items():
+              source = Path(name).read_text(encoding="utf-8")
+              assert source.count(new) == 1, f"Approved H1 missing in source: {name}"
+              dest = root / name
+              page = dest.read_text(encoding="utf-8")
+              assert len(re.findall(r"<h1(?:\s|>)", page, re.I)) == 1, f"Unexpected H1 count: {name}"
+              if page.count(new) != 1:
+                  assert page.count(old) == 1, f"Unexpected release H1: {name}"
+                  dest.write_text(page.replace(old, new, 1), encoding="utf-8")
+              assert dest.read_text(encoding="utf-8").count(new) == 1, f"Release H1 verification failed: {name}"
           html = (root / "index.html").read_text(encoding="utf-8")
           assert "gripora-original-certificates" in html
           assert "gripora-certificates-flat" not in html
