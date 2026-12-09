@@ -55,6 +55,33 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           root = Path("_site")
+          # Preserve the approved GGF-010 original image after every release extraction.
+          # The release ZIP contains an overprocessed white-leather image; do not edit the ZIP.
+          import hashlib
+          from shutil import copyfile
+          original = Path("assets/restored-original/golf-ggf-010-contrast-grip.webp")
+          original_bytes = original.read_bytes()
+          blob_header = f"blob {len(original_bytes)}".encode() + bytes([0])
+          assert hashlib.sha1(blob_header + original_bytes).hexdigest() == "6c7f70c0c9198ce8e4a79b10a31362561fe6fae3", "GGF-010 approved original asset changed"
+          target = root / original
+          target.parent.mkdir(parents=True, exist_ok=True)
+          copyfile(original, target)
+          assert target.read_bytes() == original_bytes, "GGF-010 original image copy failed"
+          detail = root / "golf/ggf-010.html"
+          old_image = "/assets/v868-clean/golf-ggf-010-contrast-grip.webp"
+          approved_image = "/assets/restored-original/golf-ggf-010-contrast-grip.webp"
+          markup = detail.read_text(encoding="utf-8")
+          assert (markup.count(old_image), markup.count(approved_image)) in {(4, 0), (0, 4)}, "Unexpected GGF-010 image references"
+          fixed = markup.replace(old_image, approved_image)
+          assert old_image not in fixed and fixed.count(approved_image) == 4
+          assert f'id="main-model" src="{approved_image}' in fixed
+          assert f'data-src="{approved_image}' in fixed
+          assert f'property="og:image" content="https://griporagloves.com{approved_image}' in fixed
+          assert f'"image":["https://griporagloves.com{approved_image}' in fixed
+          assert approved_image in (root / "golf.html").read_text(encoding="utf-8"), "GGF-010 collection image mismatch"
+          if fixed != markup:
+              detail.write_text(fixed, encoding="utf-8")
+          print("GGF-010 PASS: approved original image and all four references preserved")
           # Apply only the reviewed H1 changes to generated category pages.
           # Preserve all other release content and keep the existing QA gate.
           import re
