@@ -82,6 +82,24 @@ jobs:
           if fixed != markup:
               detail.write_text(fixed, encoding="utf-8")
           print("GGF-010 PASS: approved original image and all four references preserved")
+          # Preserve the reviewed OEM title and introduction after baseline SEO generation.
+          oem_path = root / "private-label-oem.html"
+          oem_markup = oem_path.read_text(encoding="utf-8")
+          source_oem = Path("private-label-oem.html").read_text(encoding="utf-8")
+          oem_replacements = [
+              ("OEM &amp; Private Label Glove Manufacturing | GRIPORA", "Private Label &amp; OEM Sports Gloves Manufacturer | GRIPORA", 2),
+              ("GRIPORA develops private label gloves and OEM sports glove programmes for brands, retailers and distributors. Discuss custom golf, cycling, MTB, gym and winter glove materials, sizing, logos, labels, packaging and wholesale production.", "GRIPORA is an OEM and private-label sports glove manufacturer in Sialkot, Pakistan, developing made-to-order gloves for international brands, importers and distributors. We develop MTB and cycling gloves, golf gloves, gym and weightlifting gloves, and winter sports and outdoor gloves. Materials, sizing, branding, packaging and production quantities are agreed during development.", 1),
+          ]
+          for old, new, count in oem_replacements:
+              assert source_oem.count(new) == count and old not in source_oem, "Approved OEM source mismatch"
+              assert (oem_markup.count(old), oem_markup.count(new)) in {(count, 0), (0, count)}, "Unexpected OEM release copy"
+              oem_markup = oem_markup.replace(old, new)
+              assert oem_markup.count(new) == count and old not in oem_markup
+          assert '<title>Private Label &amp; OEM Sports Gloves Manufacturer | GRIPORA</title>' in oem_markup
+          assert 'property="og:title" content="Private Label &amp; OEM Sports Gloves Manufacturer | GRIPORA"' in oem_markup
+          assert '<p>GRIPORA is an OEM and private-label sports glove manufacturer in Sialkot, Pakistan, developing made-to-order gloves for international brands, importers and distributors. We develop MTB and cycling gloves, golf gloves, gym and weightlifting gloves, and winter sports and outdoor gloves. Materials, sizing, branding, packaging and production quantities are agreed during development.</p>' in oem_markup
+          oem_path.write_text(oem_markup, encoding="utf-8")
+          print("OEM SEO PASS: approved title and introduction preserved")
           # Apply only the reviewed H1 changes to generated category pages.
           # Preserve all other release content and keep the existing QA gate.
           import re
@@ -141,7 +159,7 @@ jobs:
               "fitness.html": "Custom Gym",
               "winter.html": "Custom Winter Gloves Manufacturer",
               "golf.html": "Custom Golf Gloves Manufacturer",
-              "private-label-oem.html": "OEM &amp; Private Label",
+              "private-label-oem.html": "Private Label &amp; OEM Sports Gloves Manufacturer",
               "custom-glove-development.html": "Custom Glove Sampling",
           }.items():
               assert phrase in (root/landing).read_text(encoding="utf8"), f"B2B SEO missing: {landing}"
