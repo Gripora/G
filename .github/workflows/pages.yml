@@ -82,6 +82,25 @@ jobs:
           if fixed != markup:
               detail.write_text(fixed, encoding="utf-8")
           print("GGF-010 PASS: approved original image and all four references preserved")
+          # GFT-001: use the exact owner-supplied WebP for both existing image URLs.
+          # The fixed release ZIP can overwrite these assets on every deployment.
+          gft_original = Path("assets/restored-original/fitness-gft-001-gelguard-pro.webp")
+          gft_bytes = gft_original.read_bytes()
+          assert hashlib.sha256(gft_bytes).hexdigest() == "be2a2bf7da95afaf05668cb8a4290e3d596b3ac8703ff42f3703bfe64a29f1b6", "GFT-001 original asset changed"
+          gft_paths = [
+              gft_original,
+              Path("assets/v868-clean/fitness-gft-001-gelguard-pro.webp"),
+          ]
+          for asset in gft_paths:
+              assert asset.read_bytes() == gft_bytes, f"GFT-001 source mismatch: {asset}"
+              dest = root / asset
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              copyfile(asset, dest)
+              assert dest.read_bytes() == gft_bytes, f"GFT-001 deployment image mismatch: {asset}"
+          for page in ("fitness/gft-001.html", "fitness.html"):
+              markup = (root / page).read_text(encoding="utf-8")
+              assert any("/" + str(asset) in markup for asset in gft_paths), f"GFT-001 image reference missing: {page}"
+          print("GFT-001 PASS: both existing image URLs preserve the exact original WebP")
           # Preserve the reviewed OEM title and introduction after baseline SEO generation.
           oem_path = root / "private-label-oem.html"
           oem_markup = oem_path.read_text(encoding="utf-8")
