@@ -101,6 +101,18 @@ jobs:
               markup = (root / page).read_text(encoding="utf-8")
               assert any("/" + str(asset) in markup for asset in gft_paths), f"GFT-001 image reference missing: {page}"
           print("GFT-001 PASS: both existing image URLs preserve the exact original WebP")
+          # Preserve the GFT-001 detail-only CSS inset fix from the reviewed source.
+          gft_detail = root / "fitness/gft-001.html"
+          gft_style_start = '<style id="gripora-gft001-seamless-photo">'
+          gft_source = Path("fitness/gft-001.html").read_text(encoding="utf-8")
+          assert gft_source.count(gft_style_start) == 1
+          gft_style = gft_style_start + gft_source.split(gft_style_start, 1)[1].split("</style>", 1)[0] + "</style>"
+          gft_markup = gft_detail.read_text(encoding="utf-8")
+          if gft_style_start not in gft_markup:
+              assert gft_markup.count("</head>") == 1
+              gft_detail.write_text(gft_markup.replace("</head>", gft_style + "</head>", 1), encoding="utf-8")
+          assert gft_detail.read_text(encoding="utf-8").count(gft_style) == 1
+          print("GFT-001 PASS: seamless square detail photo CSS preserved; no image edits")
           # Preserve the reviewed OEM title and introduction after baseline SEO generation.
           oem_path = root / "private-label-oem.html"
           oem_markup = oem_path.read_text(encoding="utf-8")
