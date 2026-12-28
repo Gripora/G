@@ -239,6 +239,10 @@ jobs:
           print("V8.6.8 verified: 63 product pages, 71 sitemap URLs, original certificates, 4 clean category pages")
           PY
 
+      - name: Apply consent-based analytics to canonical pages
+        run: |
+          python3 .github/scripts/analytics-consent.py _site
+
       - name: Install Chromium for responsive mobile QA
         run: |
           python3 -m pip install --quiet playwright==1.56.0
@@ -254,6 +258,7 @@ jobs:
             if curl --fail --silent http://127.0.0.1:8765/ >/dev/null; then break; fi
             sleep 1
           done
+          python3 .github/scripts/analytics-qa.py
           python3 .github/scripts/mobile-responsive.py
 
       - name: Sync approved V8.6.8 files into GitHub main
