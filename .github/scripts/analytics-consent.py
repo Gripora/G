@@ -11,7 +11,7 @@ sitemap = root / "sitemap.xml"
 before = sitemap.read_bytes()
 ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 urls = [x.text for x in ET.fromstring(before).findall("s:url/s:loc", ns)]
-assert len(urls) == len(set(urls)) == 71, "Unexpected canonical sitemap inventory"
+assert len(urls) == len(set(urls)) == 72, "Unexpected canonical sitemap inventory"
 tag = b'<script src="/assets/gripora-analytics.js" defer></script>'
 paths = []
 for url in urls:
@@ -31,9 +31,9 @@ for url in urls:
     if data != updated:
         path.write_bytes(updated)
     paths.append(path)
-assert len(set(paths)) == 71
+assert len(set(paths)) == 72
 assert sitemap.read_bytes() == before
 asset = root / "assets" / "gripora-analytics.js"
 asset.parent.mkdir(exist_ok=True)
 shutil.copyfile(Path(__file__).with_name("gripora-analytics.js"), asset)
-print("GRIPORA_ANALYTICS_OVERLAY_PASS: 71 canonical HTML pages; sitemap unchanged; one consent script per page")
+print("GRIPORA_ANALYTICS_OVERLAY_PASS: 72 canonical HTML pages; sitemap unchanged; one consent script per page")

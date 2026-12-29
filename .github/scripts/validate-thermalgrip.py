@@ -54,13 +54,13 @@ assert 'rel="canonical" href="'+url+'"' in markup
 full=category.split('id="fullfinger"',1)[1].split('</section>',1)[0]
 short=category.split('id="shortfinger"',1)[1].split('</section>',1)[0]
 assert full.count('<article class="model reveal">')==14
-assert short.count('<article class="model reveal">')==4
+assert short.count('<article class="model reveal">')==5
 assert full.count('href="/mtb/gmt-018.html"')==3 and 'gmt-018.html' not in short
-assert '18 MODELS' in category and 'FULL-FINGER / 14 STYLES' in category
+assert '19 MODELS' in category and 'FULL-FINGER / 14 STYLES' in category
 listing=[x for x in schemas(category) if x.get('@type')=='ItemList']
-assert len(listing)==1 and listing[0]['numberOfItems']==18
-assert len({x['url'] for x in listing[0]['itemListElement']})==18
+assert len(listing)==1 and listing[0]['numberOfItems']==19
+assert len({x['url'] for x in listing[0]['itemListElement']})==19
 ns='{http://www.sitemaps.org/schemas/sitemap/0.9}'
 urls=[x.text for x in ET.parse(root/'sitemap.xml').findall('.//'+ns+'loc')]
-assert len(urls)==len(set(urls))==71 and urls.count(url)==1
-print('THERMALGRIP_PASS: supplied image unchanged; 14 full-finger + 4 short-finger models; schema, links, options and 71 sitemap URLs verified')
+assert len(urls)==len(set(urls))==72 and urls.count(url)==1
+print('THERMALGRIP_PASS: supplied image unchanged; 14 full-finger + 5 short-finger models; schema, links, options and 72 sitemap URLs verified')

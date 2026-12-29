@@ -12,6 +12,7 @@ PAGES = [
     "/private-label-oem.html",
     "/mtb/gmt-003.html",
     "/mtb/gmt-018.html",
+    "/mtb/gmt-019.html",
     "/winter/gwo-021.html",
 ]
 VIEWPORTS = [
