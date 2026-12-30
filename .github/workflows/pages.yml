@@ -242,6 +242,11 @@ jobs:
           print("V8.6.8 verified: 64 product pages, 72 sitemap URLs, original certificates, 4 clean category pages")
           PY
 
+      - name: Preserve IndexNow ownership verification
+        run: |
+          cp b1fcbb0d504e481182a92b6714fec405.txt _site/b1fcbb0d504e481182a92b6714fec405.txt
+          cmp b1fcbb0d504e481182a92b6714fec405.txt _site/b1fcbb0d504e481182a92b6714fec405.txt
+
       - name: Apply consent-based analytics to canonical pages
         run: |
           python3 .github/scripts/analytics-consent.py _site
